@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考研英语备考定制化工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .progress-container {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #4cd964;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .content {
+            padding: 30px 40px;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaecef;
+        }
+        
+        .test-intro {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .test-option {
+            background: white;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .test-option:hover {
+            border-color: #4b6cb7;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .test-option.selected {
+            border-color: #4b6cb7;
+            background-color: #f0f4ff;
+        }
+        
+        .test-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #4b6cb7;
+        }
+        
+        .vocab-test {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .vocab-word {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: white;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            border-color: #4b6cb7;
+        }
+        
+        .option.selected {
+            background-color: #e8f4ff;
+            border-color: #4b6cb7;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .result-container {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .level-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .level-weak {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .level-basic {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .level-good {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .level-excellent {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .plan-section {
+            margin: 25px 0;
+        }
+        
+        .plan-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4b6cb7;
+        }
+        
+        .plan-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .plan-details {
+            margin-left: 15px;
+        }
+        
+        .plan-details li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eaecef;
+            margin-top: 30px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>考研英语备考定制化工具</h1>
+            <p class="subtitle">通过科学评估，获取您的个性化备考方案</p>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <p id="progress-text">步骤 1 / 4</p>
+            </div>
+        </header>
+        
+        <div class="content">
+            <!-- 欢迎页面 -->
+            <div class="section active" id="welcome">
+                <h2>欢迎使用考研英语备考定制化工具</h2>
+                <div class="test-intro">
+                    <p>本工具将通过一系列评估测试，了解您当前的英语水平，并为您生成完全个性化的考研英语备考方案。</p>
+                    <p>整个过程大约需要5-10分钟，请根据您的实际情况回答。</p>
+                </div>
+                <button class="btn" id="start-btn">开始评估</button>
+            </div>
+            
+            <!-- 测试选择页面 -->
+            <div class="section" id="test-selection">
+                <h2>选择您希望进行的评估测试</h2>
+                <p>请选择您希望进行的测试类型（可多选）：</p>
+                
+                <div class="test-grid">
+                    <div class="test-option" data-test="vocab">
+                        <div class="test-icon">📚</div>
+                        <h3>词汇量测试</h3>
+                        <p>评估您的词汇掌握程度</p>
+                    </div>
+                    
+                    <div class="test-option" data-test="grammar">
+                        <div class="test-icon">📝</div>
+                        <h3>语法能力测试</h3>
+                        <p>评估您的语法和句子结构理解</p>
+                    </div>
+                    
+                    <div class="test-option" data-test="reading">
+                        <div class="test-icon">📖</div>
+                        <h3>阅读理解测试</h3>
+                        <p>评估您的阅读理解能力</p>
+                    </div>
+                    
+                    <div class="test-option" data-test="writing">
+                        <div class="test-icon">✏️</div>
+                        <h3>写作能力评估</h3>
+                        <p>评估您的写作表达能力</p>
+                    </div>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="btn btn-secondary" id="back-to-welcome">返回</button>
+                    <button class="btn" id="confirm-tests">确认选择</button>
+                </div>
+            </div>
+            
+            <!-- 词汇测试页面 -->
+            <div class="section" id="vocab-test">
+                <h2>词汇量测试</h2>
+                <p>请选择下列单词的正确中文意思：</p>
+                
+                <div class="vocab-test">
+                    <div class="vocab-word" id="current-word">accumulate</div>
+                    
+                    <div class="options">
+                        <div class="option" data-correct="false">放弃</div>
+                        <div class="option" data-correct="true">积累</div>
+                        <div class="option" data-correct="false">加速</div>
+                        <div class="option" data-correct="false">准确</div>
+                    </div>
+                    
+                    <p id="vocab-progress">题目 1/10</p>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="btn btn-secondary" id="back-to-selection">返回</button>
+                    <button class="btn" id="next-vocab">下一题</button>
+                </div>
+            </div>
+            
+            <!-- 结果页面 -->
+            <div class="section" id="results">
+                <h2>您的评估结果与定制方案</h2>
+                
+                <div class="result-container">
+                    <div class="level-badge level-basic" id="level-badge">基础水平</div>
+                    <p id="level-description">根据测试结果，您的英语处于基础水平，有一定的词汇和语法基础，但在复杂结构和表达上仍需加强。</p>
+                    
+                    <div id="score-breakdown">
+                        <p><strong>测试得分详情：</strong></p>
+                        <ul>
+                            <li>词汇量测试: <span id="vocab-score">6/10</span></li>
+                            <li>语法能力: <span id="grammar-score">中等</span></li>
+                            <li>阅读理解: <span id="reading-score">中等</span></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="plan-section">
+                    <h3>您的个性化备考方案</h3>
+                    
+                    <div class="plan-card">
+                        <div class="plan-title">📅 75天冲刺计划 (10月-12月)</div>
+                        <div class="plan-details">
+                            <p><strong>核心策略：</strong>夯实核心，技巧启蒙</p>
+                            <p><strong>每日学习时间：</strong>3-4小时</p>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-card">
+                        <div class="plan-title">📚 词汇攻坚计划</div>
+                        <div class="plan-details">
+                            <ul>
+                                <li>每日背诵100个高频词，使用《考研词汇闪过》</li>
+                                <li>重点掌握高频词和中频词，约2200个</li>
+                                <li>通过真题阅读收集生词本，强化记忆</li>
+                                <li>使用艾宾浩斯记忆法进行复习</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-card">
+                        <div class="plan-title">📖 阅读理解训练</div>
+                        <div class="plan-details">
+                            <ul>
+                                <li>每日精读1篇真题文章，限时20分钟</li>
+                                <li>分析文章结构，总结段落大意</li>
+                                <li>重点学习同义替换和长难句分析</li>
+                                <li>每周完成2套完整阅读模拟题</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-card">
+                        <div class="plan-title">✍️ 写作能力提升</div>
+                        <div class="plan-details">
+                            <ul>
+                                <li>每周背诵1篇优秀范文，分析结构</li>
+                                <li>积累20个高级句型和15个亮点词汇</li>
+                                <li>每周完成2篇作文（1大1小）</li>
+                                <li>寻找老师或学长批改，获取反馈</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-card">
+                        <div class="plan-title">⏱️ 每日学习时间表示例</div>
+                        <div class="plan-details">
+                            <ul>
+                                <li>早晨 (1h): 词汇记忆与复习</li>
+                                <li>上午 (1.5h): 真题训练与解析</li>
+                                <li>下午 (1h): 专项技能训练（阅读/写作）</li>
+                                <li>晚上 (0.5h): 错题复盘与计划调整</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="btn btn-secondary" id="restart">重新评估</button>
+                    <button class="btn" id="save-plan">保存方案</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>考研英语备考定制化工具 © 2023 | 本工具仅供参考，实际备考请结合个人情况调整</p>
+        </footer>
+    </div>
+
+    <script>
+        // 当前步骤和进度
+        let currentStep = 1;
+        const totalSteps = 4;
+        const progressBar = document.getElementById('progress');
+        const progressText = document.getElementById('progress-text');
+        
+        // 更新进度条
+        function updateProgress() {
+            const progressPercentage = (currentStep / totalSteps) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `步骤 ${currentStep} / ${totalSteps}`;
+        }
+        
+        // 显示指定步骤
+        function showStep(stepNumber) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.getElementById(getStepId(stepNumber)).classList.add('active');
+            currentStep = stepNumber;
+            updateProgress();
+        }
+        
+        // 获取步骤ID
+        function getStepId(stepNumber) {
+            switch(stepNumber) {
+                case 1: return 'welcome';
+                case 2: return 'test-selection';
+                case 3: return 'vocab-test';
+                case 4: return 'results';
+                default: return 'welcome';
+            }
+        }
+        
+        // 词汇测试数据
+        const vocabWords = [
+            { word: "accumulate", correct: "积累", options: ["放弃", "积累", "加速", "准确"] },
+            { word: "ambiguous", correct: "模糊的", options: ["模糊的", "雄心勃勃的", "模棱两可的", "模特的"] },
+            { word: "comprehensive", correct: "全面的", options: ["理解的", "压缩的", "全面的", "理解的"] },
+            { word: "deteriorate", correct: "恶化", options: ["决定", "恶化", "检测", "确定"] },
+            { word: "fluctuate", correct: "波动", options: ["流动", "波动", "影响", "浮动"] },
+            { word: "hypothesis", correct: "假设", options: ["低血压", "假设", "歇斯底里", "低血糖"] },
+            { word: "integrity", correct: "正直", options: ["集成", "整体", "正直", "智慧"] },
+            { word: "paradigm", correct: "范例", options: ["游行", "范例", "段落", "悖论"] },
+            { word: "simultaneous", correct: "同时的", options: ["相似的", "简单的", "同时的", "模拟的"] },
+            { word: "versatile", correct: "多才多艺的", options: ["多才多艺的", "垂直的", "诗歌的", "多样的"] }
+        ];
+        
+        let currentVocabIndex = 0;
+        let vocabScore = 0;
+        
+        // 初始化词汇测试
+        function initVocabTest() {
+            currentVocabIndex = 0;
+            vocabScore = 0;
+            showVocabQuestion();
+        }
+        
+        // 显示当前词汇问题
+        function showVocabQuestion() {
+            const wordData = vocabWords[currentVocabIndex];
+            document.getElementById('current-word').textContent = wordData.word;
+            
+            const optionsContainer = document.querySelector('.options');
+            optionsContainer.innerHTML = '';
+            
+            wordData.options.forEach(option => {
+                const isCorrect = option === wordData.correct;
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.correct = isCorrect;
+                
+                optionElement.addEventListener('click', function() {
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // 检查答案
+                    if (isCorrect) {
+                        vocabScore++;
+                    }
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            document.getElementById('vocab-progress').textContent = `题目 ${currentVocabIndex + 1}/${vocabWords.length}`;
+        }
+        
+        // 事件监听器
+        document.getElementById('start-btn').addEventListener('click', function() {
+            showStep(2);
+        });
+        
+        document.getElementById('back-to-welcome').addEventListener('click', function() {
+            showStep(1);
+        });
+        
+        document.getElementById('confirm-tests').addEventListener('click', function() {
+            // 在实际应用中，这里会根据用户选择的测试类型显示相应的测试
+            // 这里简化为直接进入词汇测试
+            initVocabTest();
+            showStep(3);
+        });
+        
+        document.getElementById('back-to-selection').addEventListener('click', function() {
+            showStep(2);
+        });
+        
+        document.getElementById('next-vocab').addEventListener('click', function() {
+            if (currentVocabIndex < vocabWords.length - 1) {
+                currentVocabIndex++;
+                showVocabQuestion();
+            } else {
+                // 词汇测试完成，显示结果
+                showResults();
+                showStep(4);
+            }
+        });
+        
+        document.getElementById('restart').addEventListener('click', function() {
+            showStep(1);
+        });
+        
+        document.getElementById('save-plan').addEventListener('click', function() {
+            alert('备考方案已保存！您可以截图或打印此页面。');
+        });
+        
+        // 测试选择
+        document.querySelectorAll('.test-option').forEach(option => {
+            option.addEventListener('click', function() {
+                this.classList.toggle('selected');
+            });
+        });
+        
+        // 显示结果
+        function showResults() {
+            // 根据词汇得分确定水平
+            let level, levelClass, levelDescription;
+            const percentage = (vocabScore / vocabWords.length) * 100;
+            
+            if (percentage < 40) {
+                level = "薄弱水平";
+                levelClass = "level-weak";
+                levelDescription = "根据测试结果，您的英语基础较为薄弱，需要从最核心的高频词汇和基础语法开始系统学习。";
+            } else if (percentage < 70) {
+                level = "基础水平";
+                levelClass = "level-basic";
+                levelDescription = "根据测试结果，您的英语处于基础水平，有一定的词汇和语法基础，但在复杂结构和表达上仍需加强。";
+            } else if (percentage < 90) {
+                level = "良好水平";
+                levelClass = "level-good";
+                levelDescription = "根据测试结果，您的英语处于良好水平，具备较好的词汇和语法基础，需要加强解题技巧和应试能力。";
+            } else {
+                level = "优秀水平";
+                levelClass = "level-excellent";
+                levelDescription = "根据测试结果，您的英语处于优秀水平，词汇和语法基础扎实，需要专注于解题技巧和冲刺高分。";
+            }
+            
+            // 更新结果页面
+            const levelBadge = document.getElementById('level-badge');
+            levelBadge.textContent = level;
+            levelBadge.className = `level-badge ${levelClass}`;
+            
+            document.getElementById('level-description').textContent = levelDescription;
+            document.getElementById('vocab-score').textContent = `${vocabScore}/${vocabWords.length}`;
+        }
+        
+        // 初始化
+        updateProgress();
+    </script>
+</body>
+</html>
